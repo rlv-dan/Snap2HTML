@@ -1,0 +1,27 @@
+# English UI strings
+TabSnapshot=Snapshot
+TabCustomDesign=Custom Design
+TabLanguage=Language
+TabAbout=About
+LanguageLabel=Language:
+RootFolder=Root folder:
+IncludeHidden=Include hidden items
+IncludeSystem=Include system items
+PageTitle=Page title:
+LinkFiles=Link files:
+Enable=Enable
+CreateSnapshot= Create Snapshot
+OpenInBrowser=Open in browser when ready
+StatusSelectRoot=Select a root folder to begin...
+SelectRootFolder=Select the root folder to create a snapshot from:
+CustomDesignIntro=Did you know that it is possible to change the appearance of the generated html file? For example you might want to change the logo and colors to match your company's.
+CustomDesignTemplate=If you know some html/css you can modify the template yourself to better suit your needs:
+CustomDesignContact=You are also welcome to contact me and I can help you for a small compensation:
+OpenTemplate=Open template.html in notepad
+OpenContact=Open contact page
+MoreUtilities=More utilities by me
+AboutSoftware=Free Software by RL Vision
+ExifDescription=Delete all metadata before publishing images to protect your privacy.
+FlashRenDescription=Advanced file renaming utility that will save you lots of time.
+MoreInfo=More info
+SnapshotTitleFormat=Snapshot of {0}

@@ -92,6 +92,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Helpers\HighDpiHelper.cs" />
+    <Compile Include="LanguageResources.cs" />
     <Compile Include="Models.cs" />
     <Compile Include="Utils.cs" />
     <Compile Include="Helpers\PortableSettingsProvider.cs" />
@@ -116,6 +117,9 @@
       <DesignTime>True</DesignTime>
     </Compile>
     <None Include="app.config" />
+    <None Include="Languages\en.lang" />
+    <None Include="Languages\es.lang" />
+    <None Include="Languages\zh.lang" />
     <None Include="Properties\app.manifest" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

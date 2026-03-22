@@ -1,0 +1,27 @@
+# Español UI strings
+TabSnapshot=Captura
+TabCustomDesign=Diseño Personalizado
+TabLanguage=Idioma
+TabAbout=Acerca de
+LanguageLabel=Idioma:
+RootFolder=Carpeta raíz:
+IncludeHidden=Incluir elementos ocultos
+IncludeSystem=Incluir elementos del sistema
+PageTitle=Título de página:
+LinkFiles=Archivos de enlace:
+Enable=Habilitar
+CreateSnapshot= Crear Captura
+OpenInBrowser=Abrir en navegador al terminar
+StatusSelectRoot=Seleccione una carpeta raíz para comenzar...
+SelectRootFolder=Seleccione la carpeta raíz para crear una captura:
+CustomDesignIntro=¿Sabía que es posible cambiar la apariencia del archivo HTML generado? Por ejemplo, es posible que desee cambiar el logotipo y los colores para adaptarlos a los de su empresa.
+CustomDesignTemplate=Si conoces algo de html/css puedes modificar la plantilla tú mismo para que se adapte mejor a tus necesidades:
+CustomDesignContact=También puedes contactarme y puedo ayudarte a cambio de una pequeña compensación:
+OpenTemplate=Abrir template.html en el bloc de notas
+OpenContact=Abrir página de contacto
+MoreUtilities=Más utilidades mías
+AboutSoftware=Software libre de RL Vision
+ExifDescription=Elimine todos los metadatos antes de publicar imágenes para proteger su privacidad.
+FlashRenDescription=Utilidad avanzada de cambio de nombre de archivos que le ahorrará mucho tiempo.
+MoreInfo=Más información
+SnapshotTitleFormat=Captura de {0}
