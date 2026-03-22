@@ -14,6 +14,26 @@ namespace Snap2HTML
 		private bool initDone = false;
 		private bool runningAutomated = false;
 		private bool silentMode = false;
+		private LanguageResources languageResources;
+		private bool languageInitialized = false;
+		private string currentLanguageCode = "en";
+
+		private sealed class LanguageOption
+		{
+			public LanguageOption(string code, string displayName)
+			{
+				Code = code;
+				DisplayName = displayName;
+			}
+
+			public string Code { get; }
+			public string DisplayName { get; }
+
+			public override string ToString()
+			{
+				return DisplayName;
+			}
+		}
 
         public frmMain()
         {
@@ -31,6 +51,8 @@ namespace Snap2HTML
 			int top = Settings.Default.WindowTop;			
 			if( left >= 0 ) this.Left = left;
 			if( top >= 0 ) this.Top = top;
+
+			InitializeLanguage();
 
 			if( System.IO.Directory.Exists( txtRoot.Text ) )
 			{
@@ -59,6 +81,40 @@ namespace Snap2HTML
             Opacity = 0;	// For silent mode
 
 			initDone = true;
+		}
+
+		private void InitializeLanguage()
+		{
+			languageInitialized = false;
+			comboLanguage.Items.Clear();
+			comboLanguage.Items.Add(new LanguageOption("en", "English"));
+			comboLanguage.Items.Add(new LanguageOption("zh", "中文"));
+			comboLanguage.Items.Add(new LanguageOption("es", "Español"));
+
+			var languageCode = Settings.Default.Language;
+			if (string.IsNullOrWhiteSpace(languageCode))
+			{
+				languageCode = "en";
+			}
+
+			SelectLanguage(languageCode);
+         ApplyLanguage(languageCode);
+			languageInitialized = true;
+		}
+
+		private void SelectLanguage(string languageCode)
+		{
+			for (int i = 0; i < comboLanguage.Items.Count; i++)
+			{
+				if (comboLanguage.Items[i] is LanguageOption option &&
+					string.Equals(option.Code, languageCode, StringComparison.OrdinalIgnoreCase))
+				{
+					comboLanguage.SelectedIndex = i;
+					return;
+				}
+			}
+
+			comboLanguage.SelectedIndex = 0;
 		}
 
 		private void frmMain_Shown( object sender, EventArgs e )
@@ -181,7 +237,7 @@ namespace Snap2HTML
         {
             folderBrowserDialog1.RootFolder = Environment.SpecialFolder.Desktop;	// allows selecting network paths too
 			folderBrowserDialog1.SelectedPath = txtRoot.Text;
-			folderBrowserDialog1.Description = "Select the root folder to create a snapshot from:";
+         folderBrowserDialog1.Description = GetText("SelectRootFolder", "Select the root folder to create a snapshot from:");
             if (folderBrowserDialog1.ShowDialog() == DialogResult.OK)
 			{
 				try
@@ -325,6 +381,102 @@ namespace Snap2HTML
                 txtLinkRoot.Enabled = false;
         }
 
+		private void comboLanguage_SelectedIndexChanged(object sender, EventArgs e)
+		{
+			if (!languageInitialized)
+			{
+				return;
+			}
+
+			if (comboLanguage.SelectedItem is LanguageOption option)
+			{
+				ApplyLanguage(option.Code);
+				Settings.Default.Language = option.Code;
+				Settings.Default.Save();
+			}
+		}
+
+		private void ApplyLanguage(string languageCode)
+		{
+			currentLanguageCode = languageCode;
+          var languagePath = GetLanguageFilePath(languageCode);
+			languageResources = LanguageResources.Load(languagePath);
+
+			tabPage1.Text = GetText("TabSnapshot", tabPage1.Text);
+			tabPage3.Text = GetText("TabCustomDesign", tabPage3.Text);
+			tabPageLanguage.Text = GetText("TabLanguage", tabPageLanguage.Text);
+			tabPage2.Text = GetText("TabAbout", tabPage2.Text);
+			labelLanguage.Text = GetText("LanguageLabel", labelLanguage.Text);
+			labelRootFolder.Text = GetText("RootFolder", labelRootFolder.Text);
+			chkHidden.Text = GetText("IncludeHidden", chkHidden.Text);
+			chkSystem.Text = GetText("IncludeSystem", chkSystem.Text);
+			label2.Text = GetText("PageTitle", label2.Text);
+			label6.Text = GetText("LinkFiles", label6.Text);
+			chkLinkFiles.Text = GetText("Enable", chkLinkFiles.Text);
+			cmdCreate.Text = GetText("CreateSnapshot", cmdCreate.Text);
+			chkOpenOutput.Text = GetText("OpenInBrowser", chkOpenOutput.Text);
+			label4.Text = GetText("CustomDesignIntro", label4.Text);
+			label8.Text = GetText("CustomDesignTemplate", label8.Text);
+			label7.Text = GetText("CustomDesignContact", label7.Text);
+			linkLabel4.Text = GetText("OpenTemplate", linkLabel4.Text);
+			linkLabel5.Text = GetText("OpenContact", linkLabel5.Text);
+			groupBoxMoreApps.Text = GetText("MoreUtilities", groupBoxMoreApps.Text);
+			labelAboutSoftware.Text = GetText("AboutSoftware", labelAboutSoftware.Text);
+			label17.Text = GetText("ExifDescription", label17.Text);
+			label11.Text = GetText("FlashRenDescription", label11.Text);
+			linkLabel3.Text = GetText("MoreInfo", linkLabel3.Text);
+			linkLabel2.Text = GetText("MoreInfo", linkLabel2.Text);
+
+			if (!backgroundWorker.IsBusy)
+			{
+				toolStripStatusLabel1.Text = GetText("StatusSelectRoot", toolStripStatusLabel1.Text);
+			}
+
+			if (!string.IsNullOrEmpty(txtRoot.Text))
+			{
+				txtTitle.Text = GetSnapshotTitle(txtRoot.Text);
+			}
+		}
+
+		private string GetSnapshotTitle(string path)
+		{
+			var format = GetText("SnapshotTitleFormat", "Snapshot of {0}");
+			return string.Format(format, path);
+		}
+
+		private string GetText(string key, string fallback)
+		{
+			if (languageResources == null)
+			{
+               var languagePath = GetLanguageFilePath(currentLanguageCode);
+				languageResources = LanguageResources.Load(languagePath);
+			}
+
+			return languageResources.Get(key, fallback);
+		}
+
+		private string GetLanguageFilePath(string languageCode)
+		{
+			var fileName = languageCode + ".lang";
+			var candidates = new[]
+			{
+				Path.Combine(Application.StartupPath, "Languages", fileName),
+				Path.Combine(Application.StartupPath, fileName),
+				Path.GetFullPath(Path.Combine(Application.StartupPath, "..", "..", "Languages", fileName)),
+				Path.GetFullPath(Path.Combine(Application.StartupPath, "..", "..", "..", "Languages", fileName))
+			};
+
+			foreach (var candidate in candidates)
+			{
+				if (File.Exists(candidate))
+				{
+					return candidate;
+				}
+			}
+
+			return candidates[0];
+		}
+
 		// Link Label handlers
 		private void linkLabel1_LinkClicked( object sender, LinkLabelLinkClickedEventArgs e )
 		{
@@ -405,7 +557,7 @@ namespace Snap2HTML
 				if( initDone )
 				{
 					txtLinkRoot.Text = Utils.PathToFileUri(path);
-					txtTitle.Text = "Snapshot of " + path;
+                  txtTitle.Text = GetSnapshotTitle(path);
 				}
 			}
 			else

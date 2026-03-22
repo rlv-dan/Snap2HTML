@@ -1,0 +1,27 @@
+# 中文 UI strings
+TabSnapshot=快照
+TabCustomDesign=自定义设计
+TabLanguage=语言
+TabAbout=关于
+LanguageLabel=语言:
+RootFolder=根目录:
+IncludeHidden=包含隐藏项
+IncludeSystem=包含系统项
+PageTitle=页面标题:
+LinkFiles=链接文件:
+Enable=启用
+CreateSnapshot= 创建快照
+OpenInBrowser=完成后在浏览器中打开
+StatusSelectRoot=选择一个根目录开始...
+SelectRootFolder=请选择根目录以创建快照:
+CustomDesignIntro=您知道可以更改生成的HTML文件的外观吗？例如，您可能希望更改徽标和颜色以匹配您公司的风格。
+CustomDesignTemplate=如果您了解一些HTML/CSS，您可以自己修改模板以更好地满足您的需求:
+CustomDesignContact=您也可以联系我，我可以提供少许帮助:
+OpenTemplate=在记事本中打开 template.html
+OpenContact=打开联系页面
+MoreUtilities=更多我的实用工具
+AboutSoftware=RL Vision的免费软件
+ExifDescription=发布图像之前删除所有元数据，以保护您的隐私。
+FlashRenDescription=高级文件重命名实用工具，可以为您节省大量时间。
+MoreInfo=更多信息
+SnapshotTitleFormat={0} 的快照
