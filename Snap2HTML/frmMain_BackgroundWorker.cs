@@ -47,9 +47,29 @@ namespace Snap2HTML
             }
 
             // Get files & folders
-            var content = GetContent( settings, backgroundWorker );
+            List<SnappedFolder> content;
+            if (!string.IsNullOrEmpty(settings.efuFile))
+            {
+                try
+                {
+                    content = GetContentFromEfu(settings, backgroundWorker);
+                }
+                catch (Exception ex)
+                {
+                    writer.Dispose();
+                    MessageBox.Show("Failed to import EFU file:\n\n" + ex.Message, "EFU Import Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    backgroundWorker.ReportProgress(0, "An error occurred...");
+                    return;
+                }
+            }
+            else
+            {
+                content = GetContent( settings, backgroundWorker );
+            }
+
 			if( content == null )
 			{
+                writer.Dispose();
 				backgroundWorker.ReportProgress( 0, "User cancelled" );
 				return;
 			}
@@ -140,6 +160,50 @@ namespace Snap2HTML
 
 
 		// --- Helper functions (must be static to avoid thread problems) ---
+
+        private static List<SnappedFolder> GetContentFromEfu(SnapSettings settings, BackgroundWorker bgWorker)
+        {
+            var importResult = EfuImporter.Import(settings.efuFile, bgWorker);
+            if (importResult == null)
+            {
+                return null;
+            }
+
+            settings.rootFolder = importResult.RootFolder;
+
+            if (importResult.WarningCount > 0 || importResult.DuplicateRecords > 0)
+            {
+                var warningMessage = new StringBuilder();
+                warningMessage.Append("The EFU import completed with non-fatal problems.\n\n");
+                warningMessage.Append("Malformed or invalid records skipped: ").Append(importResult.SkippedRecords.ToString()).Append("\n");
+                warningMessage.Append("Duplicate records ignored: ").Append(importResult.DuplicateRecords.ToString()).Append("\n");
+                warningMessage.Append("Total warnings: ").Append(importResult.WarningCount.ToString()).Append("\n");
+
+                if (importResult.Warnings.Count > 0)
+                {
+                    warningMessage.Append("\nDetails:\n");
+                    int warningsToShow = Math.Min(15, importResult.Warnings.Count);
+                    for (int i = 0; i < warningsToShow; i++)
+                    {
+                        warningMessage.Append("\n").Append(importResult.Warnings[i]);
+                    }
+
+                    if (importResult.WarningCount > warningsToShow)
+                    {
+                        warningMessage.Append("\n\nAdditional warnings omitted.");
+                    }
+                }
+
+                MessageBox.Show(warningMessage.ToString(), "EFU Import Warnings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            if (bgWorker.WorkerReportsProgress)
+            {
+                bgWorker.ReportProgress(0, "EFU import complete. Sorting...");
+            }
+
+            return importResult.Folders;
+        }
 
         private static List<SnappedFolder> GetContent(SnapSettings settings, BackgroundWorker bgWorker)
         {
@@ -246,14 +310,14 @@ namespace Snap2HTML
             // For an explanation of the data format, see Developer.txt file
 
             // Assign an ID to each folder. This is equal to the index in the JS data array. Setting indexOffset > 0 allows having root folders.
-            var dirIndexes = new Dictionary<string, long>();
+            var dirIndexes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
             for ( var i = 0; i < content.Count; i++ )
 			{
 				dirIndexes.Add( content[i].FullPath, i );
 			}
 
 			// Build a lookup table with all folders and its subfolder's IDs
-			var subdirs = new Dictionary<string, List<long>>();
+			var subdirs = new Dictionary<string, List<long>>(StringComparer.OrdinalIgnoreCase);
 			foreach( var dir in content )
 			{
 				// Add all folders as keys
@@ -266,7 +330,12 @@ namespace Snap2HTML
 					// For each folder, add its index to its parent folder list of subdirs
 					if(dir.Path != null)
 					{
-						subdirs[dir.Path].Add(dirIndexes[dir.FullPath]);
+                        List<long> parentSubdirs;
+                        long dirIndex;
+                        if (subdirs.TryGetValue(dir.Path, out parentSubdirs) && dirIndexes.TryGetValue(dir.FullPath, out dirIndex))
+                        {
+                            parentSubdirs.Add(dirIndex);
+                        }
 					}
 				}
 				catch( Exception ex )
@@ -293,7 +362,13 @@ namespace Snap2HTML
                       .Append( "\"," );
 
                 // Add reference to parent folder
-                var parent = dir.FullPath != rootFolder ? dirIndexes[dir.Path] : -1;
+                bool dirIsRoot = string.Equals(dir.FullPath, rootFolder, StringComparison.OrdinalIgnoreCase);
+                long parent = -1;
+                long parentIndex;
+                if (!dirIsRoot && dir.Path != null && dirIndexes.TryGetValue(dir.Path, out parentIndex))
+                {
+                    parent = parentIndex;
+                }
                 result.Append(parent)
                       .Append(",");
 
@@ -315,7 +390,7 @@ namespace Snap2HTML
                 }
 
                 // Special case for rootfolders: Add the metadata as the last item
-                if(dir.FullPath == rootFolder)
+                if (dirIsRoot)
                 {
                     result.Append(",")
                           .Append(rootMetadata);
