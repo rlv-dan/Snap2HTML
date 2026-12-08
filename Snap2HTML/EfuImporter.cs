@@ -646,9 +646,25 @@ namespace Snap2HTML
             return parts[0].Length > 0 && parts[1].Length > 0;
         }
 
+        private static bool IsUncServerRoot(string path)
+        {
+            if (!path.StartsWith(@"\\"))
+            {
+                return false;
+            }
+
+            string remainder = path.Substring(2).TrimEnd('\\');
+            if (remainder.Length == 0)
+            {
+                return true;
+            }
+
+            return remainder.IndexOf('\\') < 0;
+        }
+
         private static string GetParentDirectoryPath(string fullPath)
         {
-            if (IsDriveRoot(fullPath) || IsUncRoot(fullPath))
+            if (IsDriveRoot(fullPath) || IsUncRoot(fullPath) || IsUncServerRoot(fullPath))
             {
                 return null;
             }

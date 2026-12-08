@@ -304,6 +304,104 @@ namespace Snap2HTML
             return result.Select(kvp => kvp.Value).ToList();
         }
 
+        private static bool IsRootFolder(SnappedFolder dir, Dictionary<string, long> dirIndexes)
+        {
+            if (dir.Path == null)
+            {
+                return true;
+            }
+
+            return !dirIndexes.ContainsKey(dir.Path);
+        }
+
+        private static Dictionary<string, JsMetadata> BuildRootMetadataByFolder(string rootFolder, string rootMetadata, List<SnappedFolder> content, Dictionary<string, long> dirIndexes)
+        {
+            var sharedRootMetadata = new JsMetadata();
+            if (rootMetadata != null && rootMetadata.Length > 0)
+            {
+                sharedRootMetadata = Utils.FromJSON<JsMetadata>(rootMetadata);
+            }
+
+            var foldersByPath = new Dictionary<string, SnappedFolder>(StringComparer.OrdinalIgnoreCase);
+            foreach (SnappedFolder dir in content)
+            {
+                if (!foldersByPath.ContainsKey(dir.FullPath))
+                {
+                    foldersByPath.Add(dir.FullPath, dir);
+                }
+            }
+
+            var result = new Dictionary<string, JsMetadata>(StringComparer.OrdinalIgnoreCase);
+            foreach (SnappedFolder dir in content)
+            {
+                if (IsRootFolder(dir, dirIndexes))
+                {
+                    result.Add(dir.FullPath, new JsMetadata()
+                    {
+                        title = sharedRootMetadata.title,
+                        timestamp = sharedRootMetadata.timestamp,
+                        sourceDir = dir.FullPath,
+                        linkRoot = sharedRootMetadata.linkRoot,
+                        numFiles = 0,
+                        numDirs = 0,
+                        totBytes = 0,
+                    });
+                }
+            }
+
+            foreach (SnappedFolder dir in content)
+            {
+                string rootKey = FindRootFolderKey(dir.FullPath, foldersByPath, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                JsMetadata rootStats;
+                if (!result.TryGetValue(rootKey, out rootStats))
+                {
+                    rootStats = new JsMetadata()
+                    {
+                        title = sharedRootMetadata.title,
+                        timestamp = sharedRootMetadata.timestamp,
+                        sourceDir = rootKey,
+                        linkRoot = sharedRootMetadata.linkRoot,
+                    };
+                    result.Add(rootKey, rootStats);
+                }
+
+                rootStats.numDirs++;
+                rootStats.numFiles += dir.Files.Count;
+                rootStats.totBytes += dir.Size;
+            }
+
+            return result;
+        }
+
+        private static string FindRootFolderKey(string folderPath, Dictionary<string, SnappedFolder> folders, HashSet<string> visiting)
+        {
+            SnappedFolder current;
+            if (!folders.TryGetValue(folderPath, out current))
+            {
+                return folderPath;
+            }
+
+            if (current.Path == null)
+            {
+                return current.FullPath;
+            }
+
+            SnappedFolder parent;
+            if (!folders.TryGetValue(current.Path, out parent))
+            {
+                return current.FullPath;
+            }
+
+            if (!visiting.Add(current.FullPath))
+            {
+                return current.FullPath;
+            }
+
+            string rootKey = FindRootFolderKey(current.Path, folders, visiting);
+            visiting.Remove(current.FullPath);
+            return rootKey;
+        }
+
         private static void WriteJavascriptContentArray(string rootFolder, string rootMetadata, List<SnappedFolder> content, StreamWriter writer, BackgroundWorker bgWorker )
 		{
             // Data version: 2
@@ -344,6 +442,43 @@ namespace Snap2HTML
 				}
 			}
             
+            var rootMetadataByFolder = BuildRootMetadataByFolder(rootFolder, rootMetadata, content, dirIndexes);
+            int rootCount = rootMetadataByFolder.Count;
+
+            if (rootCount > 1)
+            {
+                var foldersByPath = new Dictionary<string, SnappedFolder>(StringComparer.OrdinalIgnoreCase);
+                foreach (SnappedFolder dir in content)
+                {
+                    if (!foldersByPath.ContainsKey(dir.FullPath))
+                    {
+                        foldersByPath.Add(dir.FullPath, dir);
+                    }
+                }
+
+                var rootKeys = rootMetadataByFolder.Keys.OrderByNatural(key => key).ToList();
+                foreach (string rootKey in rootKeys)
+                {
+                    var rootContent = new List<SnappedFolder>();
+                    foreach (SnappedFolder dir in content)
+                    {
+                        string dirRootKey = FindRootFolderKey(dir.FullPath, foldersByPath, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                        if (string.Equals(dirRootKey, rootKey, StringComparison.OrdinalIgnoreCase))
+                        {
+                            rootContent.Add(dir);
+                        }
+                    }
+
+                    rootContent = rootContent.OrderByNatural(dir => dir.FullPath).ToList();
+                    JsMetadata currentRootMetadata;
+                    rootMetadataByFolder.TryGetValue(rootKey, out currentRootMetadata);
+                    string currentRootMetadataJson = Utils.ToJSON(currentRootMetadata);
+                    WriteJavascriptContentArray(rootKey, currentRootMetadataJson, rootContent, writer, bgWorker);
+                }
+
+                return;
+            }
+
             // Generate the data array
             var result = new StringBuilder();
             foreach( var dir in content )
@@ -362,7 +497,7 @@ namespace Snap2HTML
                       .Append( "\"," );
 
                 // Add reference to parent folder
-                bool dirIsRoot = string.Equals(dir.FullPath, rootFolder, StringComparison.OrdinalIgnoreCase);
+                bool dirIsRoot = IsRootFolder(dir, dirIndexes);
                 long parent = -1;
                 long parentIndex;
                 if (!dirIsRoot && dir.Path != null && dirIndexes.TryGetValue(dir.Path, out parentIndex))
@@ -392,8 +527,18 @@ namespace Snap2HTML
                 // Special case for rootfolders: Add the metadata as the last item
                 if (dirIsRoot)
                 {
+                    string metadataForRoot = rootMetadata;
+                    if (rootCount > 1)
+                    {
+                        JsMetadata currentRootMetadata;
+                        if (rootMetadataByFolder.TryGetValue(dir.FullPath, out currentRootMetadata))
+                        {
+                            metadataForRoot = Utils.ToJSON(currentRootMetadata);
+                        }
+                    }
+
                     result.Append(",")
-                          .Append(rootMetadata);
+                          .Append(metadataForRoot);
                 }
 
                 // Close array

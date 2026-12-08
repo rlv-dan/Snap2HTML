@@ -33,7 +33,7 @@ Hidden/system filtering does not depend on `E:\`; no source-path access occurs. 
 
 ## Root and hierarchy
 
-The root is inferred from directory records and full paths, not assumed to be the first EFU row. Folder names retain their recorded casing, matching uses Windows case-insensitive semantics, separators are normalized, and trailing backslashes are removed except at drive roots. `FullPath`, `Path`, parent IDs, subdirectory IDs, natural sorting, direct sizes, recursive `DeepSize`, file/folder counts, and byte totals are regenerated for `WriteJavascriptContentArray`. Drive-root output uses `E:\`, not `E:`. `E:\` need not equal the `settings.rootFolder` used by a live scan.
+The root is inferred from directory records and full paths, not assumed to be the first EFU row. Folder names retain their recorded casing, matching uses Windows case-insensitive semantics, separators are normalized, and trailing backslashes are removed except at drive roots. `FullPath`, `Path`, parent IDs, subdirectory IDs, natural sorting, direct sizes, recursive `DeepSize`, file/folder counts, and byte totals are regenerated for `WriteJavascriptContentArray`. Drive-root output uses `E:\`, not `E:`. `E:\` need not equal the `settings.rootFolder` used by a live scan. Inventories containing several drives, UNC roots/shares/server roots, or other top-level roots are preserved as separate roots; each root gets root-local IDs and correct per-root totals in the existing multi-root output format.
 
 ## Optional original-file links
 

@@ -19,7 +19,7 @@ Live filesystem scan -> GetContent() ---------+
 Everything EFU file -> GetContentFromEfu() ---+
 ```
 
-`GetContent` recursively enumerates a live directory. `GetContentFromEfu` instead imports an existing EFU inventory. Both feed the same sorting, totals, metadata, and HTML-generation code. `settings.rootFolder` names the inventory root; EFU mode infers it from imported directory paths rather than relying on EFU record order. `settings.efuFile`, when non-empty, selects EFU mode; empty retains original scanning.
+`GetContent` recursively enumerates a live directory. `GetContentFromEfu` instead imports an existing EFU inventory. Both feed the same sorting, totals, metadata, and HTML-generation code. `settings.rootFolder` names a single inventory root; EFU mode infers root(s) from imported directory paths rather than relying on EFU record order. Single-root output uses the existing metadata path. Multi-root inventories are emitted as separate per-root V2 sequences with local folder IDs and per-root `sourceDir`, `numFiles`, `numDirs`, and `totBytes`; `template.html` renders its existing multi-root mode. `settings.efuFile`, when non-empty, selects EFU mode; empty retains original scanning.
 
 ## EFU reconstruction
 
