@@ -15,6 +15,7 @@
  --- Table of Contents --------------------------------------------------------
 
   - About
+  - Everything EFU Import
   - Search
   - Linking Files
   - Command Line
@@ -44,6 +45,31 @@
   you can ask them to send a snapshot of their folders so you can better 
   understand their problem. It's really up to you to decide what Snap2HTML 
   can be used for!
+
+
+ --- Everything EFU Import ----------------------------------------------------
+
+  Snap2HTML can also create a listing from an Everything EFU export without
+  scanning or connecting the original drive or folder.
+
+    1. Click "Import EFU...".
+    2. Select an EFU file exported by Voidtools Everything.
+    3. Choose an output HTML file.
+
+  Existing Everything EFU fields are read directly. Directory entries are
+  identified by attribute bit 16; FILETIME dates, blank directory sizes,
+  drive roots, quoted filenames, empty folders, and missing parents are
+  supported. File sizes, recursive folder sizes, hierarchy, timestamps,
+  natural sorting, search, navigation, and optional original-file links are
+  preserved. Original files are not needed to view the generated inventory.
+  Malformed or duplicate records are skipped with warnings where possible;
+  import errors are reported.
+
+  Optional file links use the existing link-root setting. Links can point at
+  original locations that are currently disconnected; opening a linked
+  original later requires that location and the file to be available.
+
+  Normal "Create Snapshot" drive/folder scanning is unchanged.
 
 
  --- Search -------------------------------------------------------------------
