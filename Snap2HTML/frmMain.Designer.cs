@@ -43,6 +43,7 @@
             this.chkHidden = new System.Windows.Forms.CheckBox();
             this.chkSystem = new System.Windows.Forms.CheckBox();
             this.cmdCreate = new System.Windows.Forms.Button();
+            this.cmdImportEfu = new System.Windows.Forms.Button();
             this.txtRoot = new System.Windows.Forms.TextBox();
             this.labelRootFolder = new System.Windows.Forms.Label();
             this.cmdBrowse = new System.Windows.Forms.Button();
@@ -125,6 +126,7 @@
             this.tabPage1.Controls.Add(this.chkLinkFiles);
             this.tabPage1.Controls.Add(this.chkHidden);
             this.tabPage1.Controls.Add(this.chkSystem);
+            this.tabPage1.Controls.Add(this.cmdImportEfu);
             this.tabPage1.Controls.Add(this.cmdCreate);
             this.tabPage1.Controls.Add(this.txtRoot);
             this.tabPage1.Controls.Add(this.labelRootFolder);
@@ -228,6 +230,17 @@
             this.chkSystem.Text = "Include system items";
             this.toolTip1.SetToolTip(this.chkSystem, "This applies to both files and folders");
             this.chkSystem.UseVisualStyleBackColor = true;
+            // 
+            // cmdImportEfu
+            // 
+            this.cmdImportEfu.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmdImportEfu.Location = new System.Drawing.Point(0, 239);
+            this.cmdImportEfu.Name = "cmdImportEfu";
+            this.cmdImportEfu.Size = new System.Drawing.Size(160, 40);
+            this.cmdImportEfu.TabIndex = 8;
+            this.cmdImportEfu.Text = "Import EFU...";
+            this.cmdImportEfu.UseVisualStyleBackColor = true;
+            this.cmdImportEfu.Click += new System.EventHandler(this.cmdImportEfu_Click);
             // 
             // cmdCreate
             // 
@@ -602,6 +615,7 @@
         private System.Windows.Forms.Button cmdBrowse;
         private System.Windows.Forms.TabPage tabPage2;
         private System.Windows.Forms.Button cmdCreate;
+        private System.Windows.Forms.Button cmdImportEfu;
         private System.Windows.Forms.FolderBrowserDialog folderBrowserDialog1;
         private System.Windows.Forms.SaveFileDialog saveFileDialog1;
 		private System.Windows.Forms.PictureBox pictureBox1;
