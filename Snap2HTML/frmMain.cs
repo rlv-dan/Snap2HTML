@@ -214,6 +214,74 @@ namespace Snap2HTML
             }
         }
 
+        private void cmdImportEfu_Click(object sender, EventArgs e)
+        {
+            string efuFile;
+            var openFileDialog = new OpenFileDialog();
+            openFileDialog.Title = "Select an Everything EFU export";
+            openFileDialog.Filter = "Everything EFU files (*.efu)|*.efu|CSV files (*.csv)|*.csv|All files (*.*)|*.*";
+            openFileDialog.CheckFileExists = true;
+            openFileDialog.Multiselect = false;
+            if (openFileDialog.ShowDialog() != DialogResult.OK)
+            {
+                openFileDialog.Dispose();
+                return;
+            }
+            efuFile = System.IO.Path.GetFullPath(openFileDialog.FileName);
+            openFileDialog.Dispose();
+
+            string fileName = System.IO.Path.GetFileNameWithoutExtension(efuFile);
+            char[] invalid = System.IO.Path.GetInvalidFileNameChars();
+            for (int i = 0; i < invalid.Length; i++)
+            {
+                fileName = fileName.Replace(invalid[i].ToString(), "");
+            }
+
+            if (fileName.Length == 0)
+            {
+                fileName = "efu-import";
+            }
+
+            var saveFileDialog = new SaveFileDialog();
+            saveFileDialog.DefaultExt = "html";
+            fileName += ".html";
+            saveFileDialog.FileName = fileName;
+            saveFileDialog.Filter = "HTML files (*.html)|*.html|All files (*.*)|*.*";
+            saveFileDialog.InitialDirectory = System.IO.Path.GetDirectoryName(efuFile);
+            saveFileDialog.CheckPathExists = true;
+            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+            {
+                saveFileDialog.Dispose();
+                return;
+            }
+
+            if (!saveFileDialog.FileName.ToLower().EndsWith(".html"))
+            {
+                saveFileDialog.FileName += ".html";
+            }
+
+            string title = txtTitle.Text;
+            if (title.Length == 0)
+            {
+                title = "Snapshot of " + efuFile;
+            }
+
+            var settings = new SnapSettings()
+            {
+                efuFile = efuFile,
+                rootFolder = "",
+                title = title,
+                outputFile = saveFileDialog.FileName,
+                skipHiddenItems = !chkHidden.Checked,
+                skipSystemItems = !chkSystem.Checked,
+                openInBrowser = chkOpenOutput.Checked,
+                linkFiles = chkLinkFiles.Checked,
+                linkRoot = txtLinkRoot.Text,
+            };
+            saveFileDialog.Dispose();
+            StartProcessing(settings);
+        }
+
         private void cmdCreate_Click(object sender, EventArgs e)
 		{
 			if (System.IO.Directory.Exists(txtRoot.Text) == false)
@@ -260,16 +328,19 @@ namespace Snap2HTML
 
 		private void StartProcessing(SnapSettings settings)
 		{
-			// Ensure source path format
-			settings.rootFolder = System.IO.Path.GetFullPath( settings.rootFolder );
-			if (settings.rootFolder.EndsWith(@"\"))
-			{
-				settings.rootFolder = settings.rootFolder.Substring(0, settings.rootFolder.Length - 1);
-			}
-			if (Utils.IsWildcardMatch("?:", settings.rootFolder, false))
-			{
-				settings.rootFolder += @"\";    // add backslash to path if only letter and colon eg "c:"
-			}
+            if (string.IsNullOrEmpty(settings.efuFile))
+            {
+			    // Ensure source path format
+			    settings.rootFolder = System.IO.Path.GetFullPath( settings.rootFolder );
+			    if (settings.rootFolder.EndsWith(@"\"))
+			    {
+				    settings.rootFolder = settings.rootFolder.Substring(0, settings.rootFolder.Length - 1);
+			    }
+			    if (Utils.IsWildcardMatch("?:", settings.rootFolder, false))
+			    {
+				    settings.rootFolder += @"\";    // add backslash to path if only letter and colon eg "c:"
+			    }
+            }
 
 			Cursor.Current = Cursors.WaitCursor;
 			this.Text = "Snap2HTML (Working... Press Escape to Cancel)";

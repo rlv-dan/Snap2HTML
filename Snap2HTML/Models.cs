@@ -6,6 +6,7 @@ namespace Snap2HTML
     public class SnapSettings
     {
         public string rootFolder { get; set; }
+        public string efuFile { get; set; }
         public string title { get; set; }
         public string outputFile { get; set; }
         public bool skipHiddenItems { get; set; }
@@ -16,6 +17,8 @@ namespace Snap2HTML
 
         public SnapSettings()
         {
+            this.rootFolder = "";
+            this.efuFile = "";
             this.skipHiddenItems = true;
             this.skipSystemItems = true;
             this.openInBrowser = false;
@@ -42,6 +45,13 @@ namespace Snap2HTML
             this.Name = file.Name;
             this.Size = file.Length;
             this.Modified = Utils.ToUnixTimestamp(file.LastWriteTime.ToLocalTime());
+        }
+
+        public SnappedFile(string name, long size, int modified)
+        {
+            this.Name = name;
+            this.Size = size;
+            this.Modified = modified;
         }
     }
 
@@ -76,6 +86,15 @@ namespace Snap2HTML
 
             this.Modified = Utils.ToUnixTimestamp(dir.LastWriteTime.ToLocalTime());
 
+            this.Files = new List<SnappedFile>();
+        }
+
+        public SnappedFolder(string name, string path, string fullPath, int modified)
+        {
+            this.Name = name;
+            this.Path = path;
+            this.FullPath = fullPath;
+            this.Modified = modified;
             this.Files = new List<SnappedFile>();
         }
     }
